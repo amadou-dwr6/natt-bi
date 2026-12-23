@@ -26,7 +26,7 @@
 ## Étapes
 
 - [x] 1. Socle : Next.js, TypeScript strict, Tailwind, lint, tests
-- [ ] 2. Domaine pur : montants, dates, tours, pénalités, permissions, journal (+ tests)
+- [x] 2. Domaine pur : montants, dates, tours, pénalités, permissions, journal (+ tests)
 - [ ] 3. Base de données : schéma Drizzle, migrations, déclencheurs
 - [ ] 4. Services métier et permissions côté serveur (+ tests d'intégration)
 - [ ] 5. Authentification : inscription, connexion, sessions
