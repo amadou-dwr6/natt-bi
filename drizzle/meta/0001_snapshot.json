@@ -1,0 +1,903 @@
+{
+  "id": "6406be97-d223-4203-a5e1-8d0282c84abf",
+  "prevId": "7a89a8de-3bda-4d6f-b1a4-d258fcbf5216",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "ecritures": {
+      "name": "ecritures",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tontine_id": {
+          "name": "tontine_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rang": {
+          "name": "rang",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "compte": {
+          "name": "compte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "montant": {
+          "name": "montant",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tour_id": {
+          "name": "tour_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "membre_id": {
+          "name": "membre_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "acteur_id": {
+          "name": "acteur_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "annule_id": {
+          "name": "annule_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "empreinte_precedente": {
+          "name": "empreinte_precedente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "empreinte": {
+          "name": "empreinte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "ecritures_rang": {
+          "name": "ecritures_rang",
+          "columns": [
+            "tontine_id",
+            "rang"
+          ],
+          "isUnique": true
+        },
+        "ecritures_annule": {
+          "name": "ecritures_annule",
+          "columns": [
+            "annule_id"
+          ],
+          "isUnique": true
+        },
+        "ecritures_tour": {
+          "name": "ecritures_tour",
+          "columns": [
+            "tour_id",
+            "type"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ecritures_tontine_id_tontines_id_fk": {
+          "name": "ecritures_tontine_id_tontines_id_fk",
+          "tableFrom": "ecritures",
+          "columnsFrom": [
+            "tontine_id"
+          ],
+          "tableTo": "tontines",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ecritures_tour_id_tours_id_fk": {
+          "name": "ecritures_tour_id_tours_id_fk",
+          "tableFrom": "ecritures",
+          "columnsFrom": [
+            "tour_id"
+          ],
+          "tableTo": "tours",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ecritures_membre_id_membres_id_fk": {
+          "name": "ecritures_membre_id_membres_id_fk",
+          "tableFrom": "ecritures",
+          "columnsFrom": [
+            "membre_id"
+          ],
+          "tableTo": "membres",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ecritures_acteur_id_utilisateurs_id_fk": {
+          "name": "ecritures_acteur_id_utilisateurs_id_fk",
+          "tableFrom": "ecritures",
+          "columnsFrom": [
+            "acteur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ecritures_annule_id_ecritures_id_fk": {
+          "name": "ecritures_annule_id_ecritures_id_fk",
+          "tableFrom": "ecritures",
+          "columnsFrom": [
+            "annule_id"
+          ],
+          "tableTo": "ecritures",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ecritures_montant_entier": {
+          "name": "ecritures_montant_entier",
+          "value": "typeof(\"ecritures\".\"montant\") = 'integer'"
+        },
+        "ecritures_signe": {
+          "name": "ecritures_signe",
+          "value": "(\"ecritures\".\"type\" IN ('cotisation','penalite') AND \"ecritures\".\"montant\" > 0)\n        OR (\"ecritures\".\"type\" = 'versement' AND \"ecritures\".\"montant\" < 0)\n        OR (\"ecritures\".\"type\" = 'annulation' AND \"ecritures\".\"montant\" <> 0)\n        OR (\"ecritures\".\"type\" = 'evenement' AND \"ecritures\".\"montant\" = 0)"
+        },
+        "ecritures_annulation": {
+          "name": "ecritures_annulation",
+          "value": "(\"ecritures\".\"type\" = 'annulation') = (\"ecritures\".\"annule_id\" IS NOT NULL)"
+        }
+      }
+    },
+    "invitations": {
+      "name": "invitations",
+      "columns": {
+        "jeton": {
+          "name": "jeton",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tontine_id": {
+          "name": "tontine_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cree_par": {
+          "name": "cree_par",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expire_le": {
+          "name": "expire_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoque_le": {
+          "name": "revoque_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "invitations_tontine": {
+          "name": "invitations_tontine",
+          "columns": [
+            "tontine_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "invitations_tontine_id_tontines_id_fk": {
+          "name": "invitations_tontine_id_tontines_id_fk",
+          "tableFrom": "invitations",
+          "columnsFrom": [
+            "tontine_id"
+          ],
+          "tableTo": "tontines",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "invitations_cree_par_utilisateurs_id_fk": {
+          "name": "invitations_cree_par_utilisateurs_id_fk",
+          "tableFrom": "invitations",
+          "columnsFrom": [
+            "cree_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "membres": {
+      "name": "membres",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tontine_id": {
+          "name": "tontine_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "utilisateur_id": {
+          "name": "utilisateur_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rejoint_le": {
+          "name": "rejoint_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "membres_unique": {
+          "name": "membres_unique",
+          "columns": [
+            "tontine_id",
+            "utilisateur_id"
+          ],
+          "isUnique": true
+        },
+        "membres_utilisateur": {
+          "name": "membres_utilisateur",
+          "columns": [
+            "utilisateur_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "membres_tontine_id_tontines_id_fk": {
+          "name": "membres_tontine_id_tontines_id_fk",
+          "tableFrom": "membres",
+          "columnsFrom": [
+            "tontine_id"
+          ],
+          "tableTo": "tontines",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "membres_utilisateur_id_utilisateurs_id_fk": {
+          "name": "membres_utilisateur_id_utilisateurs_id_fk",
+          "tableFrom": "membres",
+          "columnsFrom": [
+            "utilisateur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "rappels_lus": {
+      "name": "rappels_lus",
+      "columns": {
+        "utilisateur_id": {
+          "name": "utilisateur_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cle": {
+          "name": "cle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "rappels_lus_unique": {
+          "name": "rappels_lus_unique",
+          "columns": [
+            "utilisateur_id",
+            "cle"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "rappels_lus_utilisateur_id_utilisateurs_id_fk": {
+          "name": "rappels_lus_utilisateur_id_utilisateurs_id_fk",
+          "tableFrom": "rappels_lus",
+          "columnsFrom": [
+            "utilisateur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "relances": {
+      "name": "relances",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tour_id": {
+          "name": "tour_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "membre_id": {
+          "name": "membre_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "acteur_id": {
+          "name": "acteur_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jour": {
+          "name": "jour",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "relances_par_jour": {
+          "name": "relances_par_jour",
+          "columns": [
+            "tour_id",
+            "membre_id",
+            "jour"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "relances_tour_id_tours_id_fk": {
+          "name": "relances_tour_id_tours_id_fk",
+          "tableFrom": "relances",
+          "columnsFrom": [
+            "tour_id"
+          ],
+          "tableTo": "tours",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "relances_membre_id_membres_id_fk": {
+          "name": "relances_membre_id_membres_id_fk",
+          "tableFrom": "relances",
+          "columnsFrom": [
+            "membre_id"
+          ],
+          "tableTo": "membres",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "relances_acteur_id_utilisateurs_id_fk": {
+          "name": "relances_acteur_id_utilisateurs_id_fk",
+          "tableFrom": "relances",
+          "columnsFrom": [
+            "acteur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "sessions": {
+      "name": "sessions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "utilisateur_id": {
+          "name": "utilisateur_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expire_le": {
+          "name": "expire_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "sessions_utilisateur": {
+          "name": "sessions_utilisateur",
+          "columns": [
+            "utilisateur_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "sessions_utilisateur_id_utilisateurs_id_fk": {
+          "name": "sessions_utilisateur_id_utilisateurs_id_fk",
+          "tableFrom": "sessions",
+          "columnsFrom": [
+            "utilisateur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "tentatives": {
+      "name": "tentatives",
+      "columns": {
+        "cle": {
+          "name": "cle",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "debut": {
+          "name": "debut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "tontines": {
+      "name": "tontines",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "montant": {
+          "name": "montant",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "frequence": {
+          "name": "frequence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre_membres": {
+          "name": "nombre_membres",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ordre": {
+          "name": "ordre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "premiere_echeance": {
+          "name": "premiere_echeance",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "penalite_type": {
+          "name": "penalite_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "penalite_valeur": {
+          "name": "penalite_valeur",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "penalite_grace": {
+          "name": "penalite_grace",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "statut": {
+          "name": "statut",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'constitution'"
+        },
+        "graine_tirage": {
+          "name": "graine_tirage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "tontines_montant_entier": {
+          "name": "tontines_montant_entier",
+          "value": "typeof(\"tontines\".\"montant\") = 'integer' AND \"tontines\".\"montant\" > 0"
+        },
+        "tontines_penalite_entiere": {
+          "name": "tontines_penalite_entiere",
+          "value": "typeof(\"tontines\".\"penalite_valeur\") = 'integer' AND \"tontines\".\"penalite_valeur\" >= 0"
+        },
+        "tontines_membres": {
+          "name": "tontines_membres",
+          "value": "typeof(\"tontines\".\"nombre_membres\") = 'integer' AND \"tontines\".\"nombre_membres\" BETWEEN 2 AND 50"
+        }
+      }
+    },
+    "tours": {
+      "name": "tours",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tontine_id": {
+          "name": "tontine_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "beneficiaire_id": {
+          "name": "beneficiaire_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "echeance": {
+          "name": "echeance",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "tours_numero": {
+          "name": "tours_numero",
+          "columns": [
+            "tontine_id",
+            "numero"
+          ],
+          "isUnique": true
+        },
+        "tours_beneficiaire": {
+          "name": "tours_beneficiaire",
+          "columns": [
+            "tontine_id",
+            "beneficiaire_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "tours_tontine_id_tontines_id_fk": {
+          "name": "tours_tontine_id_tontines_id_fk",
+          "tableFrom": "tours",
+          "columnsFrom": [
+            "tontine_id"
+          ],
+          "tableTo": "tontines",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "tours_beneficiaire_id_membres_id_fk": {
+          "name": "tours_beneficiaire_id_membres_id_fk",
+          "tableFrom": "tours",
+          "columnsFrom": [
+            "beneficiaire_id"
+          ],
+          "tableTo": "membres",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "utilisateurs": {
+      "name": "utilisateurs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mot_de_passe": {
+          "name": "mot_de_passe",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "utilisateurs_email_unique": {
+          "name": "utilisateurs_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
