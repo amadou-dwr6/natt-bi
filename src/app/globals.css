@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  /* Pigments : bissap, mangue, feuille de baobab, piment, peau de calebasse. */
+  --color-mil: #f7e7c9;
+  --color-lait: #fffaf0;
+  --color-encre: #2e1220;
+  --color-terre: #6d4549;
+  --color-trait: #dfc49a;
+  --color-bissap: #861a3e;
+  --color-bissap-fonce: #560d28;
+  --color-mangue: #f5ab1e;
+  --color-mangue-pale: #fde2a4;
+  --color-feuille: #1c6246;
+  --color-feuille-pale: #d5e6c8;
+  --color-piment: #b22d17;
+  --color-piment-pale: #fbd8c6;
+  --color-calebasse: #cf8d45;
+  --color-calebasse-claire: #e9bd7f;
+  --color-gravure: #4a2015;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-enseigne: "Caprasimo", Georgia, serif;
+
+  --animate-monter: monter 0.35s ease-out both;
+}
+
+@keyframes monter {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { background: var(--color-mil); color: var(--color-encre); font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: var(--font-enseigne); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-encre); outline-offset: 2px; }
+  .sur-fonce :focus-visible { outline-color: var(--color-mangue); }
+  button, summary, label { touch-action: manipulation; }
+  button:not(:disabled), summary { cursor: pointer; }
+  input[type="date"] { min-height: 3rem; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  /* Liseré gravé, comme le bord d'une calebasse pyrogravée. */
+  .lisere {
+    height: 12px;
+    background-color: var(--color-calebasse);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cg fill='%234a2015'%3E%3Cpath d='M0 11 6 2l6 9zM12 11l6-9 6 9z'/%3E%3Ccircle cx='30' cy='6.5' r='2.2'/%3E%3Cpath d='M36 2h2v9h-2zM41 2h2v9h-2zM46 2h2v9h-2z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 48px 12px;
+  }
+  .saisie {
+    @apply w-full min-h-12 rounded-xl border-2 border-trait bg-lait px-3.5 py-2.5 text-base text-encre;
+    @apply placeholder:text-terre/70 focus:border-bissap focus:outline-none;
+  }
+  .panneau { @apply rounded-3xl bg-lait p-4 sm:p-6; }
+}

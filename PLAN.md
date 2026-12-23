@@ -30,7 +30,7 @@
 - [x] 3. Base de données : schéma Drizzle, migrations, déclencheurs
 - [x] 4. Services métier et permissions côté serveur (+ tests d'intégration)
 - [x] 5. Authentification : inscription, connexion, sessions
-- [ ] 6. Identité visuelle, composants, page d'accueil
+- [x] 6. Identité visuelle, composants, page d'accueil
 - [ ] 7. Création, invitation par lien, membres, rôles, démarrage
 - [ ] 8. Tour en cours : cotisations, pénalités, versement ; journal et écritures inverses
 - [ ] 9. Tableau de bord, calendrier, rappels
