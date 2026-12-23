@@ -1,7 +1,8 @@
-import { actionPayer, actionVerser } from "@/actions/caisse";
+import { actionPayer, actionTirer, actionVerser } from "@/actions/caisse";
 import { LIBELLE_MODE, MODES } from "@/domaine/journal";
 import { formaterFCFA } from "@/domaine/montants";
 import { Envoyer, Fenetre, Formulaire } from "./formulaire";
+import { Pastille } from "./pastille";
 import type { VarianteBouton } from "./styles";
 
 function ChoixMode() {
@@ -52,6 +53,33 @@ export function FenetrePayer({
         <ChoixMode />
         <Rappel />
         <Envoyer className="w-full">{soiMeme ? "Simuler le paiement" : "Enregistrer le paiement simulé"}</Envoyer>
+      </Formulaire>
+    </Fenetre>
+  );
+}
+
+export function FenetreTirer({
+  tontineId, tourId, numero, candidats,
+}: {
+  tontineId: string; tourId: string; numero: number; candidats: { id: string; nom: string }[];
+}) {
+  return (
+    <Fenetre titre={`Tirage du tour ${numero}`} declencheur="Tirer au sort le bénéficiaire" variante="mangue">
+      <p>
+        {candidats.length > 1
+          ? `Le sort va choisir parmi ces ${candidats.length} membres, qui n’ont pas encore reçu :`
+          : "Il ne reste qu’un membre à servir :"}
+      </p>
+      <ul className="my-4 flex flex-wrap gap-x-4 gap-y-2.5">
+        {candidats.map((m) => (
+          <li key={m.id} className="flex items-center gap-2 font-semibold"><Pastille id={m.id} nom={m.nom} taille={36} />{m.nom}</li>
+        ))}
+      </ul>
+      <p className="mb-4 text-sm text-terre">Il n’y a qu’un tirage par tour. Le résultat est inscrit au journal et ne peut pas être refait.</p>
+      <Formulaire action={actionTirer}>
+        <input type="hidden" name="tontineId" value={tontineId} />
+        <input type="hidden" name="tourId" value={tourId} />
+        <Envoyer className="w-full" enCoursTexte="Le sort décide…">Lancer le tirage</Envoyer>
       </Formulaire>
     </Fenetre>
   );

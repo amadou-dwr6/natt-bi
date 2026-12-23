@@ -4,6 +4,7 @@ import { ecrituresActives, LIBELLE_MODE, verifierChaine } from "../domaine/journ
 import { formaterFCFA, formaterNombre } from "../domaine/montants";
 import { decrirePenalite } from "../domaine/penalites";
 import { LIBELLE_ROLE } from "../domaine/permissions";
+import { LIBELLE_ORDRE } from "../domaine/tours";
 import { titreEcriture } from "./libelles";
 import type { EtatTontine } from "./services/etat";
 
@@ -178,7 +179,7 @@ export async function genererReleve(p: {
   d.entete(t.nom, `Édité le ${formaterInstant(p.maintenant, p.fuseau)}`);
   d.encadre("Simulation : tous les paiements de ce relevé sont fictifs. Aucun argent réel n'a circulé.");
   d.paragraphe(
-    `Cotisation de ${formaterFCFA(t.montant)}, ${LIBELLE_FREQUENCE[t.frequence].toLowerCase()}. Cagnotte de ${formaterFCFA(etat.cagnotte)} par tour, ${etat.tours.length} tours. Retard : ${decrirePenalite(etat.regle)}.`,
+    `Cotisation de ${formaterFCFA(t.montant)}, ${LIBELLE_FREQUENCE[t.frequence].toLowerCase()}. Cagnotte de ${formaterFCFA(etat.cagnotte)} par tour, ${etat.tours.length} tours. Ordre : ${LIBELLE_ORDRE[t.ordre].toLowerCase()}. Retard : ${decrirePenalite(etat.regle)}.`,
   );
   d.paragraphe(`Solde de la cagnotte : ${formaterFCFA(etat.soldeCagnotte)}. Caisse des pénalités : ${formaterFCFA(etat.soldePenalites)}.`);
 
@@ -186,7 +187,7 @@ export async function genererReleve(p: {
   d.tableau(
     [{ titre: "Tour", largeur: 38 }, { titre: "Bénéficiaire", largeur: 183 }, { titre: "Échéance", largeur: 110 }, { titre: "Parts", largeur: 60, droite: true }, { titre: "Versement", largeur: 120, droite: true }],
     etat.tours.map((x) => [
-      String(x.numero), x.beneficiaire.nom, formaterDate(x.echeance), `${x.payes} / ${etat.membres.length}`,
+      String(x.numero), x.beneficiaire?.nom ?? "À tirer au sort", formaterDate(x.echeance), `${x.payes} / ${etat.membres.length}`,
       x.versement ? formaterFCFA(-x.versement.montant) : "À venir",
     ]),
   );

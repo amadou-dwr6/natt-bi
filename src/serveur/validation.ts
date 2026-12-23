@@ -3,6 +3,7 @@ import { estDateCivile, FREQUENCES } from "../domaine/dates";
 import { MODES } from "../domaine/journal";
 import { formaterFCFA, lireMontant, MONTANT_MAX, MONTANT_MIN } from "../domaine/montants";
 import { TYPES_PENALITE } from "../domaine/penalites";
+import { ORDRES } from "../domaine/tours";
 import { invalide } from "./erreurs";
 
 const texte = (min: number, max: number, quoi: string) =>
@@ -39,7 +40,7 @@ export const schemaTontine = z
     ),
     frequence: z.enum(FREQUENCES, { error: "Choisissez une fréquence." }),
     nombreMembres: entier(2, 50, "Nombre de membres"),
-    ordre: z.enum(["fixe", "tirage"], { error: "Choisissez l’ordre des tours." }),
+    ordre: z.enum(ORDRES, { error: "Choisissez l’ordre des tours." }),
     premiereEcheance: z.string({ error: "Indiquez une date." }).refine(estDateCivile, "Indiquez une date valide."),
     penaliteType: z.enum(TYPES_PENALITE, { error: "Choisissez une règle de pénalité." }),
     penaliteValeur: z.string().default("0"),

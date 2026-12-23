@@ -39,3 +39,4 @@
 - [x] 12. Parcours de bout en bout dans un navigateur, corrections
 - [x] 13. README en français, captures, guide de déploiement
 - [x] 14. Mot de passe oublié : lien par e-mail, à usage unique
+- [x] 15. Troisième mode : tirage au sort à chaque tour

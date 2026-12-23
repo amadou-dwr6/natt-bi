@@ -4,13 +4,14 @@ import { Calebasse } from "@/composants/calebasse";
 import { Statut } from "@/composants/elements";
 import { Envoyer, Formulaire } from "@/composants/formulaire";
 import { Icone } from "@/composants/icones";
-import { FenetrePayer, FenetreVerser } from "@/composants/paiement";
+import { FenetrePayer, FenetreTirer, FenetreVerser } from "@/composants/paiement";
 import { Pastille } from "@/composants/pastille";
 import { Preparation } from "@/composants/preparation";
 import { segmentsDe } from "@/composants/segments";
 import { delaiRelatif, formaterDate, formaterInstant } from "@/domaine/dates";
 import { formaterFCFA } from "@/domaine/montants";
 import { decrirePenalite } from "@/domaine/penalites";
+import { membresATirer } from "@/domaine/tours";
 import { chargerTontine } from "@/serveur/pages";
 import { aujourdhui } from "@/serveur/services/contexte";
 import { exigerContexte, FUSEAU } from "@/serveur/session";
@@ -56,10 +57,14 @@ export default async function PageCagnotte({ params, searchParams }: PageProps<"
           </p>
         )}
         <div className="mt-5 flex items-center gap-3">
-          <Pastille id={tour.beneficiaire.id} nom={tour.beneficiaire.nom} taille={52} />
+          {tour.beneficiaire ? (
+            <Pastille id={tour.beneficiaire.id} nom={tour.beneficiaire.nom} taille={52} />
+          ) : (
+            <span aria-hidden className="grid size-[52px] shrink-0 place-items-center rounded-full border-2 border-dashed border-calebasse font-enseigne text-2xl">?</span>
+          )}
           <p>
             <span className="block text-sm text-terre">{tour.versement ? "Cagnotte versée à" : "La cagnotte ira à"}</span>
-            <strong className="text-lg">{tour.beneficiaire.id === v.moi.id ? "vous" : tour.beneficiaire.nom}</strong>
+            <strong className="text-lg">{!tour.beneficiaire ? "Le sort décidera" : tour.beneficiaire.id === v.moi.id ? "vous" : tour.beneficiaire.nom}</strong>
           </p>
         </div>
         <p className="mt-3 text-terre">
@@ -78,10 +83,15 @@ export default async function PageCagnotte({ params, searchParams }: PageProps<"
               />
             )}
             {estCourant && v.peut("verser_cagnotte") &&
-              (tour.complet ? (
+              (tour.complet && !tour.beneficiaire ? (
+                <FenetreTirer
+                  tontineId={v.tontine.id} tourId={tour.id} numero={tour.numero}
+                  candidats={membresATirer(v.membres.map((m) => m.id), v.tours, tour.numero).map((id) => ({ id, nom: parId.get(id)!.nom }))}
+                />
+              ) : tour.complet && tour.beneficiaire ? (
                 <FenetreVerser tontineId={v.tontine.id} tourId={tour.id} numero={tour.numero} beneficiaire={tour.beneficiaire.nom} montant={tour.collecte} />
               ) : (
-                <p className="text-sm text-terre">Vous pourrez verser la cagnotte quand les {v.membres.length} parts seront réunies.</p>
+                <p className="text-sm text-terre">Vous pourrez {tour.beneficiaire ? "verser la cagnotte" : "tirer au sort le bénéficiaire"} quand les {v.membres.length} parts seront réunies.</p>
               ))}
           </div>
         )}

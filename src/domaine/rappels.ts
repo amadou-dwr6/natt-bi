@@ -27,8 +27,9 @@ export type SituationTontine = {
     id: string;
     numero: number;
     echeance: DateCivile;
-    beneficiaireId: string;
-    beneficiaire: string;
+    /** Null avant le tirage du tour. */
+    beneficiaireId: string | null;
+    beneficiaire: string | null;
     complet: boolean;
     /** Écriture de versement en vigueur, et son jour. */
     versement: { id: string; jour: DateCivile } | null;
@@ -89,7 +90,10 @@ export function calculerRappels(situations: readonly SituationTontine[], jour: D
         });
       }
       if (gere && t.numero === s.courant && t.complet) {
-        r.push({
+        r.push(t.beneficiaireId === null ? {
+          cle: `atirer:${t.id}`, ton: "action", titre: "Place au tirage au sort",
+          texte: `${tour} : toutes les parts sont là. Tirez au sort qui reçoit la cagnotte.`, lien: lien(t.numero),
+        } : {
           cle: `averser:${t.id}`, ton: "action", titre: "Cagnotte prête à verser",
           texte: `${tour} : toutes les parts sont là pour ${t.beneficiaireId === s.moiId ? "vous" : t.beneficiaire}.`,
           lien: lien(t.numero),

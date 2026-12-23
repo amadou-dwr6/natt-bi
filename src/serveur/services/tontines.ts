@@ -244,19 +244,21 @@ export async function demarrerTontine(c: Contexte, tontineId: string): Promise<v
 
     const ids = liste.map((m) => m.id);
     const graine = tontine.ordre === "tirage" ? randomBytes(16).toString("hex") : null;
-    const ordre = graine ? tirerOrdre(graine, ids) : ids;
+    const parTour = tontine.ordre === "tirage_par_tour";
+    const ordre = parTour ? ids.map(() => null) : graine ? tirerOrdre(graine, ids) : ids;
     const plan = planifierTours(ordre, tontine.premiereEcheance, tontine.frequence);
     await tx.insert(tours).values(plan.map((t) => ({ id: randomUUID(), tontineId, ...t })));
     await tx.update(tontines).set({ statut: "active", graineTirage: graine }).where(eq(tontines.id, tontineId));
 
     const noms = new Map(liste.map((m) => [m.id, m.nom]));
-    const suite = ordre.map((id, i) => `${i + 1}. ${noms.get(id)}`).join(", ");
+    const suite = ordre.map((id, i) => `${i + 1}. ${noms.get(id ?? "")}`).join(", ");
+    const detail = parTour
+      ? "Le bénéficiaire de chaque tour sera tiré au sort une fois la cagnotte complète"
+      : `Ordre ${graine ? `tiré au sort (graine ${graine})` : "fixé par le gérant"} : ${suite}`;
     await ajouterEcritures(tx, { tontineId, acteurId: c.utilisateurId, maintenant: c.maintenant }, [
       {
         type: "evenement", compte: "aucun", montant: 0,
-        note: `Premier tour le ${formaterDate(tontine.premiereEcheance)}. Ordre ${
-          graine ? `tiré au sort (graine ${graine})` : "fixé par le gérant"
-        } : ${suite}`,
+        note: `Premier tour le ${formaterDate(tontine.premiereEcheance)}. ${detail}`,
       },
     ]);
   });

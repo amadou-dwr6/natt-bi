@@ -13,7 +13,8 @@ import { aujourdhui, exigerDroit, type Contexte } from "./contexte";
 export type Tontine = typeof tontines.$inferSelect;
 export type MembreVue = typeof membres.$inferSelect & { nom: string };
 export type TourVue = typeof tours.$inferSelect & {
-  beneficiaire: MembreVue;
+  /** Null tant que le tirage du tour n'a pas eu lieu. */
+  beneficiaire: MembreVue | null;
   ouvert: boolean;
   lignes: LigneCotisation[];
   payes: number;
@@ -65,8 +66,8 @@ export async function lireEtat(l: Lecteur, tontineId: string, jour: DateCivile):
   const parId = new Map(lesMembres.map((m) => [m.id, m]));
 
   const vues = lesTours.map((t): TourVue => {
-    const beneficiaire = parId.get(t.beneficiaireId);
-    if (!beneficiaire) throw new Error(`Bénéficiaire absent du tour ${t.id}`);
+    const beneficiaire = t.beneficiaireId === null ? null : parId.get(t.beneficiaireId);
+    if (beneficiaire === undefined) throw new Error(`Bénéficiaire absent du tour ${t.id}`);
     const ouvert = tourOuvert(lesTours, t.numero, numeroCourant, jour);
     const lignes = lignesDuTour({
       tour: t,

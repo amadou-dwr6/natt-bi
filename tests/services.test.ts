@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import type { Base } from "@/serveur/base";
+import { erreurContient, type Base } from "@/serveur/base";
 import { ErreurMetier, type CodeErreur } from "@/serveur/erreurs";
 import { ecritures, tontines, tours, utilisateurs } from "@/serveur/schema";
 import type { Contexte } from "@/serveur/services/contexte";
@@ -9,9 +9,9 @@ import {
   apercuInvitation, changerRole, creerInvitation, creerTontine, demarrerTontine, deplacerMembre, invitationEnCours,
   modifierTontine, rejoindre, retirerMembre, revoquerInvitation, supprimerTontine,
 } from "@/serveur/services/tontines";
-import { annulerEcriture, mesRelances, payerCotisation, relancer, verserCagnotte } from "@/serveur/services/caisse";
+import { annulerEcriture, mesRelances, payerCotisation, relancer, tirerBeneficiaire, verserCagnotte } from "@/serveur/services/caisse";
 import { verifierChaine } from "@/domaine/journal";
-import { tirerOrdre } from "@/domaine/tours";
+import { membresATirer, tirerOrdre } from "@/domaine/tours";
 import { baseDeTest } from "./outils";
 
 let base: Base;
@@ -128,7 +128,7 @@ describe("démarrage et ordre des tours", () => {
     await deplacerMembre(c("gerant"), k.id, k.m.membre!, "monter"); // déjà premier : sans effet
     await demarrerTontine(c("gerant"), k.id);
     const v = await k.etat();
-    expect(v.tours.map((t) => t.beneficiaire.utilisateurId)).toEqual(["membre", "gerant", "tresorier"]);
+    expect(v.tours.map((t) => t.beneficiaire?.utilisateurId)).toEqual(["membre", "gerant", "tresorier"]);
     expect(v.tours.map((t) => t.echeance)).toEqual(["2027-01-31", "2027-02-28", "2027-03-31"]);
   });
   it("tirage : l'ordre se recalcule à partir de la graine publiée", async () => {
@@ -292,6 +292,72 @@ describe("versement de la cagnotte", () => {
     expect(new Set(recus.map((e) => e.membreId)).size).toBe(3);
     for (const e of recus) expect(-e.montant).toBe(10_000 * 3);
     expect(verifierChaine(v.journal)).toEqual({ integre: true });
+  });
+});
+
+describe("tirage à chaque tour", () => {
+  const tirer = (k: Awaited<ReturnType<typeof cercle>>, qui: string, n: number) =>
+    tirerBeneficiaire(c(qui), { tontineId: k.id, tourId: k.t[n - 1]! });
+
+  it("attend une cagnotte complète et le bon rôle, et précède le versement", async () => {
+    const k = await cercle({ ordre: "tirage_par_tour" });
+    expect((await k.etat()).tours.map((t) => t.beneficiaire)).toEqual([null, null, null]);
+    await refus(tirer(k, "gerant", 1), "CONFLIT");
+    await k.tousPaient(1);
+    await refus(tirer(k, "membre", 1), "INTERDIT");
+    await refus(tirer(k, "etranger", 1), "INTROUVABLE");
+    await refus(k.verser("gerant", 1), "CONFLIT");
+    jour = "2027-02-01";
+    await k.tousPaient(2);
+    await refus(tirer(k, "gerant", 2), "CONFLIT");
+  });
+  it("dix tirages simultanés : un seul compte, et rien ne permet de le refaire", async () => {
+    const k = await cercle({ ordre: "tirage_par_tour" });
+    await k.tousPaient(1);
+    const r = await Promise.allSettled(Array.from({ length: 10 }, () => tirer(k, "tresorier", 1)));
+    expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    const elu = (await k.etat()).tours[0]!.beneficiaireId!;
+    await k.verser("gerant", 1);
+    // Défaire le versement et une cotisation ne rouvre pas le tirage.
+    const annulerDernier = async (type: string) => {
+      const e = (await k.etat()).journal.filter((x) => x.type === type).at(-1)!;
+      await annulerEcriture(c("gerant"), { tontineId: k.id, ecritureId: e.id, motif: "essai de triche" });
+    };
+    await annulerDernier("versement");
+    await annulerDernier("cotisation");
+    await refus(tirer(k, "gerant", 1), "CONFLIT");
+    expect((await k.etat()).tours[0]!.beneficiaireId).toBe(elu);
+    const autre = Object.values(k.m).find((id) => id !== elu)!;
+    for (const valeur of [autre, null]) {
+      const e = await base.update(tours).set({ beneficiaireId: valeur }).where(eq(tours.id, k.t[0]!)).then(() => null, (x: unknown) => x);
+      expect(erreurContient(e, "TIRAGE_DEFINITIF")).toBe(true);
+    }
+  });
+  it("cycle complet : personne n'est tiré deux fois, et chaque tirage se recalcule", async () => {
+    const k = await cercle({ ordre: "tirage_par_tour" });
+    for (const n of [1, 2, 3]) {
+      jour = (await k.etat()).tours[n - 1]!.echeance;
+      await k.tousPaient(n);
+      const { beneficiaire } = await tirer(k, "tresorier", n);
+      const v = await k.etat();
+      const t = v.tours[n - 1]!;
+      expect(t.beneficiaire?.nom).toBe(beneficiaire);
+      expect(v.journal.at(-1)).toMatchObject({ type: "evenement", tourId: t.id, membreId: t.beneficiaireId });
+      expect(v.journal.at(-1)!.note).toContain(t.graine);
+      const candidats = membresATirer(v.membres.map((m) => m.id), v.tours, n);
+      expect(candidats).toHaveLength(4 - n);
+      expect(tirerOrdre(t.graine!, candidats)[0]).toBe(t.beneficiaireId);
+      await k.verser("tresorier", n);
+    }
+    const v = await k.etat();
+    expect(new Set(v.tours.map((t) => t.beneficiaireId)).size).toBe(3);
+    expect(v.tontine.statut).toBe("terminee");
+    expect(verifierChaine(v.journal)).toEqual({ integre: true });
+  });
+  it("ne concerne pas les autres modes", async () => {
+    const k = await cercle();
+    await k.tousPaient(1);
+    await refus(tirer(k, "gerant", 1), "INVALIDE");
   });
 });
 

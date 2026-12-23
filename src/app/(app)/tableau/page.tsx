@@ -95,7 +95,7 @@ export default async function Tableau() {
                         {v.courant && (
                           <>
                             <p className="mb-2 mt-1 text-sm text-terre">
-                              Tour {v.courant.numero} sur {v.tours.length}, pour {v.courant.beneficiaireId === v.moi.id ? "vous" : v.courant.beneficiaire.nom}, échéance {delaiRelatif(jour, v.courant.echeance)}
+                              Tour {v.courant.numero} sur {v.tours.length}{v.courant.beneficiaire && `, pour ${v.courant.beneficiaireId === v.moi.id ? "vous" : v.courant.beneficiaire.nom}`}, échéance {delaiRelatif(jour, v.courant.echeance)}
                             </p>
                             {statut && <Statut statut={statut} />}
                           </>

@@ -30,9 +30,13 @@ export default async function PageTours({ params }: PageProps<"/tontines/[id]/to
                 href={`/tontines/${v.tontine.id}?tour=${t.numero}`}
                 className={`flex items-center gap-3 rounded-2xl p-3 hover:bg-lait ${courant ? "bg-lait" : ""}`}
               >
-                <Pastille id={t.beneficiaire.id} nom={t.beneficiaire.nom} taille={40} />
+                {t.beneficiaire ? (
+                  <Pastille id={t.beneficiaire.id} nom={t.beneficiaire.nom} taille={40} />
+                ) : (
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-dashed border-calebasse font-enseigne text-lg">?</span>
+                )}
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{t.beneficiaire.nom}{moi && <span className="font-normal text-terre"> (vous)</span>}</span>
+                  <span className="block font-bold">{t.beneficiaire?.nom ?? "À tirer au sort"}{moi && <span className="font-normal text-terre"> (vous)</span>}</span>
                   <span className="block text-sm text-terre">{formaterDate(t.echeance)}</span>
                 </span>
                 <span className="text-right text-sm font-semibold">
@@ -53,7 +57,24 @@ export default async function PageTours({ params }: PageProps<"/tontines/[id]/to
           </p>
           <p className="mt-3 break-all text-sm"><strong>Graine :</strong> {v.tontine.graineTirage}</p>
           <ul className="mt-2 space-y-1 text-sm">
-            {v.tours.map((t) => <li key={t.id} className="break-all"><strong>{t.numero}. {t.beneficiaire.nom} :</strong> {t.beneficiaireId}</li>)}
+            {v.tours.map((t) => <li key={t.id} className="break-all"><strong>{t.numero}. {t.beneficiaire?.nom} :</strong> {t.beneficiaireId}</li>)}
+          </ul>
+        </details>
+      )}
+      {v.tours.some((t) => t.graine) && (
+        <details className="panneau mt-6">
+          <summary className="font-bold">Vérifier les tirages au sort</summary>
+          <p className="mt-3 text-terre">
+            À chaque tirage, les membres qui n’ont pas encore reçu sont triés selon l’empreinte SHA-256 de
+            « graine:identifiant ». Le premier est choisi. Refaites le calcul : vous trouverez la même personne.
+          </p>
+          <ul className="mt-3 space-y-3 text-sm">
+            {v.tours.filter((t) => t.graine).map((t) => (
+              <li key={t.id} className="break-all"><strong>Tour {t.numero}, {t.beneficiaire?.nom}.</strong> Graine : {t.graine}</li>
+            ))}
+          </ul>
+          <ul className="mt-3 space-y-1 border-t border-trait pt-3 text-sm">
+            {v.membres.map((m) => <li key={m.id} className="break-all"><strong>{m.nom} :</strong> {m.id}</li>)}
           </ul>
         </details>
       )}

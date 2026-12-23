@@ -9,7 +9,7 @@ import { Envoyer, Formulaire } from "./formulaire";
 
 export type ValeursTontine = {
   id?: string; nom: string; description: string; montant: number; frequence: Frequence; nombreMembres: number;
-  ordre: "fixe" | "tirage"; premiereEcheance: DateCivile; penaliteType: TypePenalite; penaliteValeur: number; penaliteGrace: number;
+  ordre: "fixe" | "tirage" | "tirage_par_tour"; premiereEcheance: DateCivile; penaliteType: TypePenalite; penaliteValeur: number; penaliteGrace: number;
 };
 
 const PENALITES: Record<TypePenalite, string> = {
@@ -87,7 +87,8 @@ export function FormulaireTontine({
 
       <fieldset className="space-y-3">
         <legend className="mb-3 font-enseigne text-2xl">L’ordre des tours</legend>
-        <Choix name="ordre" value="tirage" defaultChecked={v.ordre === "tirage"} titre="Tiré au sort" texte="Une seule fois, au démarrage. Chacun peut revérifier le tirage." />
+        <Choix name="ordre" value="tirage" defaultChecked={v.ordre === "tirage"} titre="Tiré au sort au démarrage" texte="Une seule fois, pour tous les tours. Chacun connaît sa date dès le début." />
+        <Choix name="ordre" value="tirage_par_tour" defaultChecked={v.ordre === "tirage_par_tour"} titre="Tiré au sort à chaque tour" texte="Quand la cagnotte est complète, parmi ceux qui n’ont pas encore reçu. Personne ne connaît sa date à l’avance." />
         <Choix name="ordre" value="fixe" defaultChecked={v.ordre === "fixe"} titre="Fixe" texte="Vous rangez les membres dans l’ordre convenu avant de démarrer." />
       </fieldset>
 

@@ -29,6 +29,11 @@ describe("rappels", () => {
     expect(cles(situation(t))).toEqual([]);
     expect(cles(situation(t, { role: "tresorier" }))).toEqual(["averser:r1", "retardataires:r1:2"]);
   });
+  it("annonce le tirage à la caisse quand le bénéficiaire n'est pas encore connu", () => {
+    const t = { monStatut: "paye" as const, complet: true, beneficiaireId: null, beneficiaire: null };
+    expect(cles(situation(t, { role: "tresorier" }))).toEqual(["atirer:r1"]);
+    expect(cles(situation(t))).toEqual([]);
+  });
   it("propose de démarrer au seul gérant", () => {
     const s = { statut: "constitution" as const, tours: [] };
     expect(cles(situation({}, { ...s, role: "gerant" }))).toEqual(["pret:t"]);

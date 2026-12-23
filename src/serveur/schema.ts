@@ -4,6 +4,7 @@ import { FREQUENCES } from "../domaine/dates";
 import { MODES, TYPES_ECRITURE } from "../domaine/journal";
 import { TYPES_PENALITE } from "../domaine/penalites";
 import { ROLES } from "../domaine/permissions";
+import { ORDRES } from "../domaine/tours";
 
 /** SQLite accepte un réel dans une colonne INTEGER : ce contrôle l'interdit réellement. */
 const entier = (c: AnySQLiteColumn) => sql`typeof(${c}) = 'integer'`;
@@ -53,7 +54,7 @@ export const tontines = sqliteTable(
     montant: integer("montant").notNull(),
     frequence: text("frequence", { enum: FREQUENCES }).notNull(),
     nombreMembres: integer("nombre_membres").notNull(),
-    ordre: text("ordre", { enum: ["fixe", "tirage"] }).notNull(),
+    ordre: text("ordre", { enum: ORDRES }).notNull(),
     premiereEcheance: text("premiere_echeance").notNull(),
     penaliteType: text("penalite_type", { enum: TYPES_PENALITE }).notNull(),
     penaliteValeur: integer("penalite_valeur").notNull(),
@@ -104,8 +105,11 @@ export const tours = sqliteTable(
     id: text("id").primaryKey(),
     tontineId: text("tontine_id").notNull().references(() => tontines.id),
     numero: integer("numero").notNull(),
-    beneficiaireId: text("beneficiaire_id").notNull().references(() => membres.id),
+    /** Null jusqu'au tirage quand l'ordre est « tirage_par_tour ». Définitif ensuite (déclencheur SQL). */
+    beneficiaireId: text("beneficiaire_id").references(() => membres.id),
     echeance: text("echeance").notNull(),
+    /** Graine du tirage de ce tour, publiée pour vérification. */
+    graine: text("graine"),
   },
   (t) => [
     uniqueIndex("tours_numero").on(t.tontineId, t.numero),

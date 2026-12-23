@@ -1,6 +1,7 @@
 import { formaterDate, LIBELLE_FREQUENCE } from "@/domaine/dates";
 import { calculerCagnotte, formaterFCFA } from "@/domaine/montants";
 import { decrirePenalite } from "@/domaine/penalites";
+import { LIBELLE_ORDRE } from "@/domaine/tours";
 import type { Tontine } from "@/serveur/services/etat";
 
 export function Regles({ tontine: t }: { tontine: Tontine }) {
@@ -8,7 +9,7 @@ export function Regles({ tontine: t }: { tontine: Tontine }) {
     ["Cotisation", `${formaterFCFA(t.montant)}, ${LIBELLE_FREQUENCE[t.frequence].toLowerCase()}`],
     ["Cagnotte", `${formaterFCFA(calculerCagnotte(t.montant, t.nombreMembres))} par tour`],
     ["Cercle", `${t.nombreMembres} membres, ${t.nombreMembres} tours`],
-    ["Ordre", t.ordre === "tirage" ? "Tiré au sort au démarrage" : "Fixé par le gérant"],
+    ["Ordre", LIBELLE_ORDRE[t.ordre]],
     ["Premier tour", formaterDate(t.premiereEcheance)],
     ["Retard", decrirePenalite({ type: t.penaliteType, valeur: t.penaliteValeur, grace: t.penaliteGrace })],
   ];

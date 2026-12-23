@@ -12,7 +12,7 @@ beforeAll(async () => {
   await base.run(sql`INSERT INTO tontines (id,nom,montant,frequence,nombre_membres,ordre,premiere_echeance,penalite_type,penalite_valeur,penalite_grace,cree_le)
     VALUES ('t','T',1000,'mensuelle',2,'fixe','2026-01-01','aucune',0,0,0)`);
   await base.run(sql`INSERT INTO membres VALUES ('m1','t','u','gerant',1,0)`);
-  await base.run(sql`INSERT INTO tours VALUES ('r1','t',1,'m1','2026-01-01')`);
+  await base.run(sql`INSERT INTO tours VALUES ('r1','t',1,'m1','2026-01-01',NULL)`);
 });
 afterAll(() => fermer());
 

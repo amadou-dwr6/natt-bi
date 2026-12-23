@@ -1,6 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { peut } from "../../domaine/permissions";
+import { membresATirer, tirerOrdre } from "../../domaine/tours";
 import { ecrire, erreurContient, type Tx } from "../base";
 import { ErreurMetier, interdit, invalide } from "../erreurs";
 import { ecritures, membres, relances, tontines, tours } from "../schema";
@@ -82,15 +83,51 @@ export async function verserCagnotte(
         const reste = etat.membres.length - tour.payes;
         throw new ErreurMetier("CONFLIT", `La cagnotte n’est pas complète : ${reste} cotisation${reste > 1 ? "s" : ""} manquante${reste > 1 ? "s" : ""}.`);
       }
+      const { beneficiaire } = tour;
+      if (!beneficiaire) throw new ErreurMetier("CONFLIT", "Tirez d’abord au sort le bénéficiaire de ce tour.");
       await ajouterEcritures(tx, { tontineId: p.tontineId, acteurId: c.utilisateurId, maintenant: c.maintenant }, [
-        { type: "versement", compte: "cagnotte", montant: -tour.collecte, tourId: tour.id, membreId: tour.beneficiaireId, mode },
+        { type: "versement", compte: "cagnotte", montant: -tour.collecte, tourId: tour.id, membreId: beneficiaire.id, mode },
       ]);
       if (tour.numero === etat.tours.length) {
         await tx.update(tontines).set({ statut: "terminee" }).where(eq(tontines.id, p.tontineId));
       }
-      return { montant: tour.collecte, beneficiaire: tour.beneficiaire.nom };
+      return { montant: tour.collecte, beneficiaire: beneficiaire.nom };
     }),
   );
+}
+
+/**
+ * Tire au sort le bénéficiaire du tour courant, une fois la cagnotte complète. Le résultat est
+ * définitif : ni un second appel, ni l'annulation d'une écriture ne permettent de retirer.
+ */
+export async function tirerBeneficiaire(
+  c: Contexte,
+  p: { tontineId: string; tourId: string },
+): Promise<{ beneficiaire: string }> {
+  return ecrire(c.base, async (tx) => {
+    await exigerDroit(tx, c.utilisateurId, p.tontineId, "verser_cagnotte");
+    const { etat, tour } = await chargerTour(tx, c, p.tontineId, p.tourId);
+    if (etat.tontine.ordre !== "tirage_par_tour") throw invalide("L’ordre de cette tontine est déjà connu.");
+    if (tour.beneficiaire) {
+      throw new ErreurMetier("CONFLIT", `Le tirage a déjà eu lieu : ${tour.beneficiaire.nom} recevra la cagnotte.`);
+    }
+    if (etat.courant?.id !== tour.id) throw new ErreurMetier("CONFLIT", "Les tirages se font dans l’ordre des tours.");
+    if (!tour.complet) throw new ErreurMetier("CONFLIT", "Le tirage a lieu quand toutes les parts sont réunies.");
+
+    const graine = randomBytes(16).toString("hex");
+    const candidats = membresATirer(etat.membres.map((m) => m.id), etat.tours, tour.numero);
+    const elu = etat.membres.find((m) => m.id === tirerOrdre(graine, candidats)[0]);
+    if (!elu) throw new Error(`Aucun candidat pour le tour ${tour.id}`);
+    await tx.update(tours).set({ beneficiaireId: elu.id, graine }).where(eq(tours.id, tour.id));
+    const n = candidats.length;
+    await ajouterEcritures(tx, { tontineId: p.tontineId, acteurId: c.utilisateurId, maintenant: c.maintenant }, [
+      {
+        type: "evenement", compte: "aucun", montant: 0, tourId: tour.id, membreId: elu.id,
+        note: `${elu.nom}, parmi ${n} candidat${n > 1 ? "s" : ""} (graine ${graine})`,
+      },
+    ]);
+    return { beneficiaire: elu.nom };
+  });
 }
 
 /** Corrige une erreur en ajoutant l'écriture inverse. L'écriture d'origine reste visible. */

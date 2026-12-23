@@ -128,3 +128,45 @@ test("aucune page ne déborde sur un petit téléphone", async ({ browser }) => 
     expect(debord, c).toBeLessThanOrEqual(0);
   }
 });
+
+test("tirage à chaque tour, dans l'interface", async ({ browser }) => {
+  const awa = await personne(browser);
+  await awa.goto("/inscription");
+  await inscrire(awa, "Nafi");
+  await awa.waitForURL("**/tableau");
+  await awa.goto("/tontines/nouvelle");
+  await awa.getByLabel("Nom de la tontine").fill("Cercle du suspense");
+  await awa.getByLabel("Nombre de membres").fill("2");
+  await awa.getByRole("radio", { name: /Tiré au sort à chaque tour/ }).check();
+  await awa.getByRole("button", { name: "Créer la tontine" }).click();
+  await awa.getByRole("button", { name: "Créer un lien d’invitation" }).click();
+  const lien = await awa.getByTestId("lien-invitation").innerText();
+  const binta = await personne(browser);
+  await binta.goto(lien);
+  await binta.getByRole("link", { name: "Créer un compte pour rejoindre" }).click();
+  await inscrire(binta, "Oumou");
+  await binta.getByRole("button", { name: "Rejoindre en tant que Oumou" }).click();
+  await expect(binta.getByText("Le gérant démarrera la tontine")).toBeVisible();
+  await awa.reload();
+  await awa.getByRole("button", { name: "Démarrer la tontine" }).click();
+  await expect(awa.getByText("Le sort décidera")).toBeVisible();
+  const url = awa.url();
+  for (const chemin of [`${url}/tours`, "/tableau", "/calendrier", "/rappels"]) {
+    await awa.goto(chemin);
+    await expect(awa.locator("h1")).toBeVisible();
+  }
+  await awa.goto(url);
+  await awa.getByRole("button", { name: /Payer ma part/ }).click();
+  await fenetre(awa).getByRole("button", { name: "Simuler le paiement" }).click();
+  await awa.getByRole("button", { name: "Encaisser la part de Oumou" }).click();
+  await fenetre(awa).getByRole("button", { name: "Enregistrer le paiement simulé" }).click();
+  await awa.getByRole("button", { name: "Tirer au sort le bénéficiaire" }).click();
+  await fenetre(awa).getByRole("button", { name: "Lancer le tirage" }).click();
+  await expect(awa.getByText(/Le sort a choisi (Nafi|Oumou) !/)).toBeVisible();
+  await expect(awa.getByRole("button", { name: "Tirer au sort le bénéficiaire" })).toHaveCount(0);
+  await awa.getByRole("button", { name: /^Verser à/ }).click();
+  await fenetre(awa).getByRole("button", { name: "Verser la cagnotte simulée" }).click();
+  await expect(awa.getByRole("heading", { name: "Tour 2 sur 2" })).toBeVisible();
+  expect((await awa.request.get(`${url}/export`)).status()).toBe(200);
+  expect(erreurs).toEqual([]);
+});

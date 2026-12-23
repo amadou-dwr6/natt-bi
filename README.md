@@ -43,7 +43,7 @@ La démo contient quatre tontines : une mensuelle en cours, une hebdomadaire ave
 ## Ce que fait l'application
 
 - **Comptes** : inscription, connexion, mot de passe oublié par e-mail, invitation par un lien valable 14 jours et révocable.
-- **Création** : montant en F CFA, fréquence (semaine, quinzaine, mois), 2 à 50 membres, ordre fixe ou tiré au sort.
+- **Création** : montant en F CFA, fréquence (semaine, quinzaine, mois), 2 à 50 membres, ordre fixe, tiré au sort au démarrage, ou tiré au sort à chaque tour.
 - **Cotisations** : payé, en attente, en retard. Pénalité fixe, en pourcentage ou par jour, avec délai de grâce.
 - **Cagnotte** : versée au bénéficiaire quand toutes les parts sont réunies.
 - **Journal** : aucune écriture ne se modifie ni ne s'efface. Une erreur se corrige par une écriture inverse motivée.
@@ -56,7 +56,7 @@ La démo contient quatre tontines : une mensuelle en cours, une hebdomadaire ave
 | Consulter la tontine, le journal et le PDF | ✓ | ✓ | ✓ |
 | Payer sa part | ✓ | ✓ | ✓ |
 | Encaisser pour un autre, relancer | ✓ | ✓ | |
-| Verser la cagnotte, annuler une écriture | ✓ | ✓ | |
+| Tirer au sort un tour, verser la cagnotte, annuler une écriture | ✓ | ✓ | |
 | Inviter, changer les rôles, modifier les règles, démarrer | ✓ | | |
 
 ### Règles à connaître
@@ -89,7 +89,7 @@ tests/  e2e/      tests unitaires et d'intégration, parcours dans un navigateur
 
 **Journal.** Des déclencheurs SQL bloquent `UPDATE`, `DELETE` et `REPLACE`. Chaque écriture contient aussi l'empreinte SHA-256 de la précédente, et la chaîne est revérifiée à chaque affichage. Le statut d'une cotisation n'est stocké nulle part : il se déduit du journal et de la date.
 
-**Tirage au sort.** Les membres sont triés selon `sha256(graine:membre)`. La graine est tirée une fois au démarrage, puis publiée dans le journal pour que chacun puisse refaire le calcul.
+**Tirage au sort.** Les membres sont triés selon `sha256(graine:membre)`. La graine est tirée une fois au démarrage, puis publiée dans le journal pour que chacun puisse refaire le calcul. Dans le mode « à chaque tour », le tirage se fait quand la cagnotte est complète, parmi ceux qui n'ont pas encore reçu. Un déclencheur SQL empêche ensuite de changer le bénéficiaire.
 
 ## Tests
 
@@ -143,7 +143,7 @@ Poussez le dépôt sur GitHub, puis importez-le dans Vercel. Next.js est détect
 
 **E-mails.** Ils servent au mot de passe oublié. Avec Gmail, activez la validation en deux étapes, puis créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) et utilisez-le pour `SMTP_MOT_DE_PASSE`. Pour un autre fournisseur, ajoutez `SMTP_HOTE`, `SMTP_PORT` et `SMTP_EXPEDITEUR`. Hors de Vercel, indiquez aussi `APP_ADRESSE`, l'adresse publique du site : elle n'est jamais déduite de la requête, car un en-tête falsifié détournerait le lien secret.
 
-**Migrations.** `vercel.json` les applique à chaque déploiement, avant la construction du site. L'étape 2 est donc facultative.
+**Migrations.** `vercel.json` les applique à chaque déploiement en production, avant la construction du site. Les déploiements d'essai ne touchent pas à la base. L'étape 2 est donc facultative.
 
 ### 4. Vérifier
 
@@ -151,7 +151,7 @@ Connectez-vous, simulez un paiement, ouvrez le journal : il doit afficher « Cha
 
 ### Mettre à jour
 
-Après un changement de `src/serveur/schema.ts`, lancez `npm run db:generate`, relisez le SQL produit, appliquez-le avec `npm run db:migrate`, puis déployez. Attention si une migration recrée la table `ecritures` : SQLite supprime alors ses déclencheurs, il faut les remettre dans la même migration.
+Après un changement de `src/serveur/schema.ts`, lancez `npm run db:generate`, relisez le SQL produit, appliquez-le avec `npm run db:migrate`, puis déployez. Relisez-le vraiment : quand une migration recrée une table avec une nouvelle colonne, Drizzle peut tenter de la lire dans l'ancienne table, et SQLite met alors son nom comme valeur. Attention aussi si une migration recrée la table `ecritures` ou `tours` : SQLite supprime alors ses déclencheurs, il faut les remettre dans la même migration.
 
 ## Limites
 

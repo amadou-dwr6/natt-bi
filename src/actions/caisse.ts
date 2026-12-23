@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { formaterFCFA } from "@/domaine/montants";
-import { annulerEcriture, payerCotisation, relancer, verserCagnotte } from "@/serveur/services/caisse";
+import { annulerEcriture, payerCotisation, relancer, tirerBeneficiaire, verserCagnotte } from "@/serveur/services/caisse";
 import { exigerContexte } from "@/serveur/session";
 import { champ, executer, type Resultat } from "./resultat";
 
@@ -19,6 +19,15 @@ export async function actionPayer(f: FormData): Promise<Resultat> {
     });
     rafraichir();
     return `${formaterFCFA(total)} enregistrés (simulation).`;
+  });
+}
+
+export async function actionTirer(f: FormData): Promise<Resultat> {
+  const c = await exigerContexte();
+  return executer(async () => {
+    const { beneficiaire } = await tirerBeneficiaire(c, { tontineId: champ(f, "tontineId"), tourId: champ(f, "tourId") });
+    rafraichir();
+    return `Le sort a choisi ${beneficiaire} !`;
   });
 }
 

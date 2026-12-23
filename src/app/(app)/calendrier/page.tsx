@@ -80,9 +80,9 @@ export default async function PageCalendrier({ searchParams }: PageProps<"/calen
                       <Statut statut={t.lignes.find((l) => l.membreId === v.moi.id)!.statut} />
                     </span>
                     <span className="mt-2 flex items-center gap-3">
-                      <Pastille id={t.beneficiaire.id} nom={t.beneficiaire.nom} taille={36} />
+                      {t.beneficiaire && <Pastille id={t.beneficiaire.id} nom={t.beneficiaire.nom} taille={36} />}
                       <span>
-                        {formaterFCFA(v.cagnotte)} pour {moi ? <strong>vous</strong> : t.beneficiaire.nom}
+                        {formaterFCFA(v.cagnotte)}{t.beneficiaire ? " pour " : ", à tirer au sort"}{moi ? <strong>vous</strong> : t.beneficiaire?.nom}
                         <span className="block text-sm text-terre">{v.tontine.nom}, tour {t.numero}</span>
                       </span>
                     </span>

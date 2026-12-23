@@ -26,7 +26,7 @@ export function situationDe(v: VueTontine, relances: ReadonlyMap<string, string>
         numero: t.numero,
         echeance: t.echeance,
         beneficiaireId: t.beneficiaireId,
-        beneficiaire: t.beneficiaire.nom,
+        beneficiaire: t.beneficiaire?.nom ?? null,
         complet: t.complet,
         versement: t.versement && { id: t.versement.id, jour: dateDuJour(new Date(t.versement.creeLe), fuseau) },
         monStatut: ligne?.statut ?? "a_venir",

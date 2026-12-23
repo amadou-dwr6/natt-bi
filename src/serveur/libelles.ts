@@ -14,7 +14,7 @@ export function titreEcriture(etat: EtatTontine): (e: Ecriture) => string {
       case "penalite": return `Pénalité de ${nom}, ${tour}`;
       case "versement": return `Cagnotte versée à ${nom}, ${tour}`;
       case "annulation": return `Annulation du n° ${rangs.get(e.annuleId ?? "") ?? "?"}`;
-      case "evenement": return e.membreId ? "Changement de rôle" : "Démarrage de la tontine";
+      case "evenement": return e.tourId ? `Tirage au sort, ${tour}` : e.membreId ? "Changement de rôle" : "Démarrage de la tontine";
     }
   };
 }

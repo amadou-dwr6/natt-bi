@@ -58,7 +58,7 @@ export async function Preparation({ vue: v }: { vue: VueTontine }) {
           <div className="mt-6">
             {reste === 0 && (
               <p className="mb-4">
-                Au démarrage, les règles et les membres sont figés{t.ordre === "tirage" ? " et l’ordre est tiré au sort." : "."}{" "}
+                Au démarrage, les règles et les membres sont figés{t.ordre === "tirage" ? " et l’ordre est tiré au sort." : t.ordre === "tirage_par_tour" ? ". Le premier tirage aura lieu quand la première cagnotte sera complète." : "."}{" "}
                 {t.ordre === "fixe" && <>Vérifiez d’abord l’ordre dans <Link className="font-bold text-bissap underline underline-offset-4" href={`/tontines/${t.id}/cercle`}>Cercle</Link>.</>}
               </p>
             )}
