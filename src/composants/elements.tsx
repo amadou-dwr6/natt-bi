@@ -36,7 +36,7 @@ export function Statut({ statut }: { statut: StatutCotisation }) {
 
 export function BandeSimulation() {
   return (
-    <p className="bg-encre px-4 py-1.5 text-center text-xs font-semibold text-mangue-pale">
+    <p className="sticky top-0 z-40 bg-encre px-4 py-1.5 text-center text-xs font-semibold text-mangue-pale">
       Simulation : aucun argent réel ne circule dans cette application.
     </p>
   );

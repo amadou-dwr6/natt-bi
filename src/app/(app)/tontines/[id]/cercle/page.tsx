@@ -84,7 +84,7 @@ export default async function PageCercle({ params }: PageProps<"/tontines/[id]/c
               <FormulaireTontine action={actionModifier} valeurs={t} minimum={jour} texteEnvoi="Enregistrer" />
             </Fenetre>
             <Fenetre titre="Supprimer la tontine" declencheur="Supprimer" variante="discret">
-              <p>« {t.nom} » et ses inscriptions seront supprimées. Aucun paiement n’a encore été enregistré.</p>
+              <p>« {t.nom} » et ses inscriptions seront supprimées. Aucun paiement n’a encore été enregistré.</p>
               <Formulaire action={actionSupprimer} className="mt-5">
                 <input type="hidden" name="tontineId" value={t.id} />
                 <Envoyer variante="danger" className="w-full">Supprimer définitivement</Envoyer>

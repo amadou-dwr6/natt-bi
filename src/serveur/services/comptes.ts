@@ -110,7 +110,7 @@ export async function changerMotDePasse(c: Contexte, donnees: unknown, jetonActu
   });
 }
 
-/** N'accepte qu'un chemin interne : « /invitation/x » oui, « //pirate.example » non. */
+/** N'accepte qu'un chemin interne : « /invitation/x » oui, « //pirate.example » non. */
 export function cheminInterne(suite: unknown, defaut = "/tableau"): string {
   if (typeof suite !== "string" || !/^\/(?![/\\])[^\\\s]*$/.test(suite)) return defaut;
   return suite;

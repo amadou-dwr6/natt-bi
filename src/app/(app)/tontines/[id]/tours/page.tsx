@@ -48,7 +48,7 @@ export default async function PageTours({ params }: PageProps<"/tontines/[id]/to
         <details className="panneau mt-6">
           <summary className="font-bold">Vérifier le tirage au sort</summary>
           <p className="mt-3 text-terre">
-            L’ordre vient du tri des membres selon l’empreinte SHA-256 de « graine:identifiant ». La graine a été tirée
+            L’ordre vient du tri des membres selon l’empreinte SHA-256 de « graine:identifiant ». La graine a été tirée
             une seule fois, au démarrage. Refaites le calcul : vous trouverez le même ordre.
           </p>
           <p className="mt-3 break-all text-sm"><strong>Graine :</strong> {v.tontine.graineTirage}</p>

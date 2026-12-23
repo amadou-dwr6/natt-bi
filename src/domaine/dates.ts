@@ -1,4 +1,4 @@
-/** Dates civiles « AAAA-MM-JJ », sans heure ni fuseau : une échéance est un jour, pas un instant. */
+/** Dates civiles « AAAA-MM-JJ », sans heure ni fuseau : une échéance est un jour, pas un instant. */
 export type DateCivile = string;
 
 export const FREQUENCES = ["hebdomadaire", "quinzaine", "mensuelle"] as const;
@@ -98,7 +98,7 @@ export function formaterInstant(instant: Date, fuseau: string): string {
   }).format(instant);
 }
 
-/** « aujourd'hui », « demain », « dans 3 jours », « il y a 2 jours » */
+/** « aujourd'hui », « demain », « dans 3 jours », « il y a 2 jours » */
 export function delaiRelatif(aujourdhui: DateCivile, date: DateCivile): string {
   const j = joursEntre(aujourdhui, date);
   if (j === 0) return "aujourd’hui";

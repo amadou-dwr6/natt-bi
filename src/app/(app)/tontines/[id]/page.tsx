@@ -51,7 +51,7 @@ export default async function PageCagnotte({ params, searchParams }: PageProps<"
           description={`Tour ${tour.numero} : ${formaterFCFA(tour.collecte)} réunis sur ${formaterFCFA(v.cagnotte)}, ${tour.payes} parts sur ${v.membres.length}.`}
         />
         {monTour && (
-          <p className="mt-2 text-center text-sm text-terre">
+          <p className="mt-2 text-balance text-center text-sm text-terre">
             Le bord blanc marque votre tour, le n° {monTour.numero}{monTour.versement ? ", déjà reçu" : `, le ${formaterDate(monTour.echeance)}`}.
           </p>
         )}

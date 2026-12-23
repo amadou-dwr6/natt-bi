@@ -8,7 +8,7 @@ export function exigerEntier(valeur: number, nom = "montant"): number {
   return valeur;
 }
 
-/** « 10 000 », « 10000 F CFA » → 10000. Toute écriture décimale ou ambiguë renvoie null. */
+/** « 10 000 », « 10000 F CFA » → 10000. Toute écriture décimale ou ambiguë renvoie null. */
 export function lireMontant(saisie: string): number | null {
   const net = saisie
     .trim()

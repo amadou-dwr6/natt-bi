@@ -51,11 +51,11 @@ export function calculerRappels(situations: readonly SituationTontine[], jour: D
     if (s.statut === "constitution" && s.placesLibres === 0 && peut(s.role, "demarrer")) {
       r.push({
         cle: `pret:${s.id}`, ton: "action", titre: "Le cercle est complet",
-        texte: `Vous pouvez démarrer « ${s.nom} ».`, lien: `/tontines/${s.id}`,
+        texte: `Vous pouvez démarrer « ${s.nom} ».`, lien: `/tontines/${s.id}`,
       });
     }
     for (const t of s.tours) {
-      const tour = `Tour ${t.numero} de « ${s.nom} »`;
+      const tour = `Tour ${t.numero} de « ${s.nom} »`;
       if (t.monStatut === "en_retard") {
         const penalite = t.maPenalite > 0 ? `, pénalité de ${formaterFCFA(t.maPenalite)} comprise` : "";
         r.push({

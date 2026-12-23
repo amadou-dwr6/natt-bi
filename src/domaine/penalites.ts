@@ -6,7 +6,7 @@ export type TypePenalite = (typeof TYPES_PENALITE)[number];
 
 export type ReglePenalite = {
   type: TypePenalite;
-  /** FCFA pour « fixe » et « par_jour », points de pourcentage pour « pourcentage ». */
+  /** FCFA pour « fixe » et « par_jour », points de pourcentage pour « pourcentage ». */
   valeur: number;
   /** Jours de grâce après l'échéance, pendant lesquels aucune pénalité ne court. */
   grace: number;
