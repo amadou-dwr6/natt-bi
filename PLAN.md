@@ -34,7 +34,7 @@
 - [x] 7. Création, invitation par lien, membres, rôles, démarrage
 - [x] 8. Tour en cours : cotisations, pénalités, versement ; journal et écritures inverses
 - [x] 9. Tableau de bord, calendrier, rappels
-- [ ] 10. Export PDF
+- [x] 10. Export PDF
 - [ ] 11. Données de démonstration
 - [ ] 12. Parcours de bout en bout dans un navigateur, corrections
 - [ ] 13. README en français, captures, guide de déploiement
