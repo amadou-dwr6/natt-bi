@@ -32,7 +32,7 @@
 - [x] 5. Authentification : inscription, connexion, sessions
 - [x] 6. Identité visuelle, composants, page d'accueil
 - [x] 7. Création, invitation par lien, membres, rôles, démarrage
-- [ ] 8. Tour en cours : cotisations, pénalités, versement ; journal et écritures inverses
+- [x] 8. Tour en cours : cotisations, pénalités, versement ; journal et écritures inverses
 - [ ] 9. Tableau de bord, calendrier, rappels
 - [ ] 10. Export PDF
 - [ ] 11. Données de démonstration
