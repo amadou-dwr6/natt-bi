@@ -55,6 +55,16 @@ export async function adresseIp(): Promise<string> {
   return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
 
+/**
+ * Adresse mise dans les e-mails. En production elle vient de la configuration, jamais de la requête :
+ * un en-tête Host falsifié enverrait sinon le lien secret vers le site d'un pirate.
+ */
+export async function adresseDuSite(): Promise<string | null> {
+  if (process.env.APP_ADRESSE) return process.env.APP_ADRESSE.replace(/\/+$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return process.env.NODE_ENV === "production" ? null : origineSite();
+}
+
 export async function origineSite(): Promise<string> {
   const h = await headers();
   const hote = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";

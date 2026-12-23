@@ -78,6 +78,8 @@ const motDePasse = z
 export const schemaInscription = z.object({ nom: texte(2, 60, "Nom"), email, motDePasse });
 export const schemaConnexion = z.object({ email, motDePasse: z.string().min(1, "Indiquez votre mot de passe.").max(200) });
 export const schemaMotDePasse = z.object({ actuel: z.string().min(1, "Indiquez votre mot de passe actuel.").max(200), nouveau: motDePasse });
+export const schemaDemande = z.object({ email });
+export const schemaNouveau = z.object({ jeton: z.string().min(1).max(100), nouveau: motDePasse });
 export const schemaMode = z.enum(MODES, { error: "Choisissez un moyen de paiement simulé." });
 export const schemaMotif = texte(3, 200, "Motif");
 

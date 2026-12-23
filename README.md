@@ -42,7 +42,7 @@ La démo contient quatre tontines : une mensuelle en cours, une hebdomadaire ave
 
 ## Ce que fait l'application
 
-- **Comptes** : inscription, connexion, changement de mot de passe, invitation par un lien valable 14 jours et révocable.
+- **Comptes** : inscription, connexion, mot de passe oublié par e-mail, invitation par un lien valable 14 jours et révocable.
 - **Création** : montant en F CFA, fréquence (semaine, quinzaine, mois), 2 à 50 membres, ordre fixe ou tiré au sort.
 - **Cotisations** : payé, en attente, en retard. Pénalité fixe, en pourcentage ou par jour, avec délai de grâce.
 - **Cagnotte** : versée au bénéficiaire quand toutes les parts sont réunies.
@@ -135,9 +135,15 @@ Poussez le dépôt sur GitHub, puis importez-le dans Vercel. Next.js est détect
 | `DATABASE_URL` | l'adresse `libsql://…` |
 | `DATABASE_AUTH_TOKEN` | le jeton, à garder secret |
 | `APP_FUSEAU` | `Africa/Abidjan`, `Africa/Dakar`, `Africa/Douala`… |
+| `SMTP_UTILISATEUR` | l'adresse Gmail qui envoie les e-mails |
+| `SMTP_MOT_DE_PASSE` | son mot de passe d'application (voir ci-dessous) |
 | `DEMO` | `1` pour une démo publique, sinon ne la créez pas |
 
 Choisissez pour les fonctions Vercel une région proche de celle de la base : chaque page fait plusieurs lectures.
+
+**E-mails.** Ils servent au mot de passe oublié. Avec Gmail, activez la validation en deux étapes, puis créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) et utilisez-le pour `SMTP_MOT_DE_PASSE`. Pour un autre fournisseur, ajoutez `SMTP_HOTE`, `SMTP_PORT` et `SMTP_EXPEDITEUR`. Hors de Vercel, indiquez aussi `APP_ADRESSE`, l'adresse publique du site : elle n'est jamais déduite de la requête, car un en-tête falsifié détournerait le lien secret.
+
+**Sans terminal.** Pour éviter l'étape 2, mettez `npm run db:migrate && npm run build` comme commande de build dans Vercel. Les migrations s'appliquent alors à chaque déploiement.
 
 ### 4. Vérifier
 
@@ -149,7 +155,7 @@ Après un changement de `src/serveur/schema.ts`, lancez `npm run db:generate`, r
 
 ## Limites
 
-- Pas de récupération de mot de passe ni de vérification d'adresse : l'application n'envoie aucun e-mail.
+- L'adresse e-mail n'est pas vérifiée à l'inscription. Une faute de frappe empêche de récupérer le compte.
 - Les rappels s'affichent dans l'application, sans SMS ni notification.
 - La chaîne d'empreintes révèle une retouche isolée. Une personne ayant tous les accès à la base pourrait retirer les déclencheurs et recalculer toute la chaîne. Le PDF, qui porte la dernière empreinte, sert alors de point de comparaison.
 - La caisse des pénalités s'accumule : l'application ne gère pas sa redistribution.

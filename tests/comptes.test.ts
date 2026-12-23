@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Base } from "@/serveur/base";
 import {
-  changerMotDePasse, cheminInterne, DUREE_SESSION, fermerSession, inscrire, lireSession, ouvrirSession, verifierIdentifiants,
+  accepterDemande, changerMotDePasse, cheminInterne, creerReinitialisation, DUREE_REINITIALISATION, DUREE_SESSION, fermerSession,
+  inscrire, lireSession, ouvrirSession, reinitialisationValable, reinitialiserMotDePasse, verifierIdentifiants,
 } from "@/serveur/services/comptes";
-import { sessions, utilisateurs } from "@/serveur/schema";
+import { reinitialisations, sessions, utilisateurs } from "@/serveur/schema";
 import { baseDeTest } from "./outils";
 
 let base: Base;
@@ -54,6 +55,46 @@ describe("comptes", () => {
     expect(await lireSession(base, autre, t0)).toBeNull();
     await fermerSession(base, jeton);
     expect(await lireSession(base, jeton, t0)).toBeNull();
+  });
+  describe("mot de passe oublié", () => {
+    const email = "oubli@exemple.test";
+    const nouveau = "un nouveau secret";
+    beforeAll(async () => { await inscrire(base, { nom: "Oubli", email, motDePasse: "ancien secret" }, t0); });
+    const jetonPour = async (t = t0) => (await creerReinitialisation(base, email, t))!.jeton;
+
+    it("change le mot de passe une seule fois et ferme toutes les sessions", async () => {
+      const jeton = await jetonPour();
+      const id = (await verifierIdentifiants(base, { email, motDePasse: "ancien secret" }, "ip", t0)).id;
+      const session = await ouvrirSession(base, id, t0);
+      const r = await Promise.allSettled([1, 2, 3].map(() => reinitialiserMotDePasse(base, { jeton, nouveau }, t0)));
+      expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+      expect(await lireSession(base, session, t0)).toBeNull();
+      await expect(verifierIdentifiants(base, { email, motDePasse: "ancien secret" }, "ip", t0)).rejects.toThrow();
+      expect((await verifierIdentifiants(base, { email, motDePasse: nouveau }, "ip", t0)).id).toBe(id);
+    });
+    it("le lien expire, et un nouveau lien remplace l'ancien", async () => {
+      const vieux = await jetonPour();
+      const jeton = await jetonPour();
+      expect(await reinitialisationValable(base, vieux, t0)).toBe(false);
+      expect(await reinitialisationValable(base, jeton, plus(DUREE_REINITIALISATION - 1))).toBe(true);
+      await expect(reinitialiserMotDePasse(base, { jeton, nouveau }, plus(DUREE_REINITIALISATION))).rejects.toMatchObject({ code: "INTROUVABLE" });
+      await expect(reinitialiserMotDePasse(base, { jeton, nouveau: "court" }, t0)).rejects.toMatchObject({ code: "INVALIDE" });
+      expect(await reinitialisationValable(base, jeton, t0)).toBe(true); // une saisie refusée ne brûle pas le lien
+      expect((await base.select().from(reinitialisations)).some((x) => x.id === jeton)).toBe(false);
+    });
+    it("un changement de mot de passe annule le lien en attente", async () => {
+      const jeton = await jetonPour();
+      const { id } = await verifierIdentifiants(base, { email, motDePasse: nouveau }, "ip", t0);
+      await changerMotDePasse({ base, utilisateurId: id, maintenant: t0, fuseau: "UTC" }, { actuel: nouveau, nouveau: "troisième secret" }, "x");
+      expect(await reinitialisationValable(base, jeton, t0)).toBe(false);
+    });
+    it("limite les e-mails et traite un compte inconnu de la même façon", async () => {
+      expect(await creerReinitialisation(base, "personne@exemple.test", t0)).toBeNull();
+      for (const adresse of [email, "personne@exemple.test"]) {
+        for (let i = 0; i < 3; i++) expect(await accepterDemande(base, { email: adresse }, `ip-${adresse}`, t0)).toBe(adresse);
+        await expect(accepterDemande(base, { email: adresse }, "autre-ip", t0)).rejects.toMatchObject({ code: "INTERDIT" });
+      }
+    });
   });
   it("n'accepte que des redirections internes", () => {
     expect(cheminInterne("/invitation/abc")).toBe("/invitation/abc");

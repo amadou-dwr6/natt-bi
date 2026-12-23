@@ -18,6 +18,9 @@ export default defineConfig({
   webServer: {
     command: `npm run db:reset && npm run start -- -p ${PORT}`,
     url: `http://localhost:${PORT}/connexion`,
-    env: { DATABASE_URL: "file:e2e.db", DATABASE_AUTH_TOKEN: "", DEMO: "1" },
+    env: {
+      DATABASE_URL: "file:e2e.db", DATABASE_AUTH_TOKEN: "", DEMO: "1",
+      APP_ADRESSE: `http://localhost:${PORT}`, SMTP_HOTE: "127.0.0.1", SMTP_PORT: "3225", SMTP_UTILISATEUR: "", SMTP_MOT_DE_PASSE: "",
+    },
   },
 });

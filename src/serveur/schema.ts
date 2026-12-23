@@ -27,6 +27,17 @@ export const sessions = sqliteTable(
   (t) => [index("sessions_utilisateur").on(t.utilisateurId)],
 );
 
+/** Demandes de nouveau mot de passe. Comme pour les sessions, seule l'empreinte du jeton est gardée. */
+export const reinitialisations = sqliteTable(
+  "reinitialisations",
+  {
+    id: text("id").primaryKey(),
+    utilisateurId: text("utilisateur_id").notNull().references(() => utilisateurs.id),
+    expireLe: integer("expire_le").notNull(),
+  },
+  (t) => [uniqueIndex("reinitialisations_utilisateur").on(t.utilisateurId)],
+);
+
 export const tentatives = sqliteTable("tentatives", {
   cle: text("cle").primaryKey(),
   nombre: integer("nombre").notNull(),

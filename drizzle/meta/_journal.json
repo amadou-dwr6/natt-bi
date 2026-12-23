@@ -15,6 +15,13 @@
       "when": 1797994647836,
       "tag": "0001_journal_immuable",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797996745462,
+      "tag": "0002_reinitialisations",
+      "breakpoints": true
     }
   ]
 }

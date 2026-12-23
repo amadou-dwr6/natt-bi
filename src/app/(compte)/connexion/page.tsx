@@ -23,6 +23,9 @@ export default async function Connexion({ searchParams }: PageProps<"/connexion"
         <Envoyer className="w-full">Se connecter</Envoyer>
       </Formulaire>
       <p className="mt-5">
+        <Link className="font-bold text-bissap underline underline-offset-4" href="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
+      </p>
+      <p className="mt-3">
         Pas encore de compte ?{" "}
         <Link className="font-bold text-bissap underline underline-offset-4" href={`/inscription?suite=${encodeURIComponent(suite)}`}>
           Inscrivez-vous
