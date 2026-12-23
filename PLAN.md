@@ -33,7 +33,7 @@
 - [x] 6. Identité visuelle, composants, page d'accueil
 - [x] 7. Création, invitation par lien, membres, rôles, démarrage
 - [x] 8. Tour en cours : cotisations, pénalités, versement ; journal et écritures inverses
-- [ ] 9. Tableau de bord, calendrier, rappels
+- [x] 9. Tableau de bord, calendrier, rappels
 - [ ] 10. Export PDF
 - [ ] 11. Données de démonstration
 - [ ] 12. Parcours de bout en bout dans un navigateur, corrections
