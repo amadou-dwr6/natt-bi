@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { calculerEmpreinte, EMPREINTE_ORIGINE, type Ecriture } from "../../domaine/journal";
-import type { Tx } from "../base";
-import { ecritures } from "../schema";
+import type { Lecteur, Tx } from "../base";
+import { ecritures, utilisateurs } from "../schema";
 
 export type NouvelleEcriture = Pick<Ecriture, "type" | "compte" | "montant"> &
   Partial<Pick<Ecriture, "tourId" | "membreId" | "annuleId" | "mode" | "note">>;
@@ -45,4 +45,14 @@ export async function ajouterEcritures(
     empreintePrecedente = e.empreinte;
   }
   return ajoutees;
+}
+
+/** Noms des auteurs d'écritures. L'appelant a déjà vérifié le droit de consulter la tontine. */
+export async function nomsActeurs(l: Lecteur, tontineId: string): Promise<Map<string, string>> {
+  const lignes = await l
+    .selectDistinct({ id: utilisateurs.id, nom: utilisateurs.nom })
+    .from(ecritures)
+    .innerJoin(utilisateurs, eq(utilisateurs.id, ecritures.acteurId))
+    .where(eq(ecritures.tontineId, tontineId));
+  return new Map(lignes.map((u) => [u.id, u.nom]));
 }
