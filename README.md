@@ -139,11 +139,11 @@ Poussez le dépôt sur GitHub, puis importez-le dans Vercel. Next.js est détect
 | `SMTP_MOT_DE_PASSE` | son mot de passe d'application (voir ci-dessous) |
 | `DEMO` | `1` pour une démo publique, sinon ne la créez pas |
 
-Choisissez pour les fonctions Vercel une région proche de celle de la base : chaque page fait plusieurs lectures.
+`vercel.json` place les fonctions à Dublin (`dub1`) : créez la base Turso en Irlande (`eu-west-1`), ou changez les deux ensemble. Chaque page fait plusieurs lectures, la distance se sent.
 
 **E-mails.** Ils servent au mot de passe oublié. Avec Gmail, activez la validation en deux étapes, puis créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) et utilisez-le pour `SMTP_MOT_DE_PASSE`. Pour un autre fournisseur, ajoutez `SMTP_HOTE`, `SMTP_PORT` et `SMTP_EXPEDITEUR`. Hors de Vercel, indiquez aussi `APP_ADRESSE`, l'adresse publique du site : elle n'est jamais déduite de la requête, car un en-tête falsifié détournerait le lien secret.
 
-**Sans terminal.** Pour éviter l'étape 2, mettez `npm run db:migrate && npm run build` comme commande de build dans Vercel. Les migrations s'appliquent alors à chaque déploiement.
+**Migrations.** `vercel.json` les applique à chaque déploiement, avant la construction du site. L'étape 2 est donc facultative.
 
 ### 4. Vérifier
 
