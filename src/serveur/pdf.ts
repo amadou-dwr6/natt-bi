@@ -133,10 +133,13 @@ class Document {
       this.cellules(colonnes, colonnes.map((c) => [this.propre(c.titre)]), this.gras, BLANC);
       this.y -= 18;
     };
-    entete();
-    for (const ligne of lignes) {
+    const rangees = lignes.map((ligne) => {
       const textes = ligne.map((t, i) => this.couper(t, colonnes[i]!.largeur - 10, this.normal, 9));
-      const h = Math.max(...textes.map((t) => t.length)) * 11.5 + 7;
+      return { textes, h: Math.max(...textes.map((t) => t.length)) * 11.5 + 7 };
+    });
+    this.reserver(18 + (rangees[0]?.h ?? 0)); // jamais d'en-tête seul en bas de page
+    entete();
+    for (const { textes, h } of rangees) {
       if (this.reserver(h)) entete();
       this.cellules(colonnes, textes, this.normal, ENCRE);
       this.y -= h;
@@ -212,7 +215,9 @@ export async function genererReleve(p: {
     etat.journal.map((e) => [
       String(e.rang),
       formaterInstant(new Date(e.creeLe), p.fuseau),
-      [titre(e), e.note && (e.type === "annulation" ? `(motif : ${e.note})` : `: ${e.note}`), e.mode && `(${LIBELLE_MODE[e.mode].toLowerCase()})`].filter(Boolean).join(" "),
+      [titre(e), e.note && (e.type === "annulation" ? `motif : ${e.note}` : e.note), e.mode && LIBELLE_MODE[e.mode].toLowerCase()]
+        .filter(Boolean)
+        .join(", "),
       p.acteurs.get(e.acteurId) ?? "",
       e.montant === 0 ? "" : formaterNombre(e.montant),
     ]),

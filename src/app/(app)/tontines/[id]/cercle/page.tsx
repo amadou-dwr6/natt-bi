@@ -18,13 +18,13 @@ export default async function PageCercle({ params }: PageProps<"/tontines/[id]/c
   const numeroDe = new Map(v.tours.map((x) => [x.beneficiaireId, x.numero]));
 
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
       <section>
         <h2 className="text-2xl">Les membres</h2>
         {ordonner && <p className="mt-1 text-terre">Cette liste est l’ordre des tours. Utilisez les flèches pour la ranger.</p>}
         <ol className="panneau mt-4 divide-y divide-trait py-1! sm:py-2!">
           {v.membres.map((m, i) => (
-            <li key={m.id} className="flex items-center gap-3 py-3" data-testid={`membre-${m.nom}`}>
+            <li key={m.id} className="flex items-center gap-2.5 py-3" data-testid={`membre-${m.nom}`}>
               {ordonner && <span className="w-5 text-center font-enseigne text-lg">{i + 1}</span>}
               <Pastille id={m.id} nom={m.nom} taille={40} />
               <div className="min-w-0 flex-1">
@@ -32,15 +32,15 @@ export default async function PageCercle({ params }: PageProps<"/tontines/[id]/c
                 <p className="text-sm text-terre">{LIBELLE_ROLE[m.role]}{numeroDe.has(m.id) && `, tour ${numeroDe.get(m.id)}`}</p>
               </div>
               {ordonner && (
-                <Formulaire action={actionDeplacer} className="flex">
+                <Formulaire action={actionDeplacer} className="-mx-1 flex">
                   <input type="hidden" name="tontineId" value={t.id} />
                   <input type="hidden" name="membreId" value={m.id} />
-                  <Envoyer variante="discret" name="sens" value="monter" disabled={i === 0} aria-label={`Monter ${m.nom}`} enCoursTexte={<Icone nom="haut" />}><Icone nom="haut" /></Envoyer>
-                  <Envoyer variante="discret" name="sens" value="descendre" disabled={i === v.membres.length - 1} aria-label={`Descendre ${m.nom}`} enCoursTexte={<Icone nom="bas" />}><Icone nom="bas" /></Envoyer>
+                  <Envoyer variante="discret" className="px-2!" name="sens" value="monter" disabled={i === 0} aria-label={`Monter ${m.nom}`} enCoursTexte={<Icone nom="haut" />}><Icone nom="haut" /></Envoyer>
+                  <Envoyer variante="discret" className="px-2!" name="sens" value="descendre" disabled={i === v.membres.length - 1} aria-label={`Descendre ${m.nom}`} enCoursTexte={<Icone nom="bas" />}><Icone nom="bas" /></Envoyer>
                 </Formulaire>
               )}
               {v.peut("gerer_membres") && (
-                <Fenetre titre={m.nom} declencheur="Gérer" variante="discret" libelle={`Gérer ${m.nom}`}>
+                <Fenetre titre={m.nom} declencheur="Gérer" variante="discret" className="px-1.5!" libelle={`Gérer ${m.nom}`}>
                   <Formulaire action={actionRole}>
                     <input type="hidden" name="tontineId" value={t.id} />
                     <input type="hidden" name="membreId" value={m.id} />

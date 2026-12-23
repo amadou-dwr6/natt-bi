@@ -16,7 +16,7 @@ async function sansDouble<T>(travail: Promise<T>): Promise<T> {
   try {
     return await travail;
   } catch (e) {
-    if (erreurContient(e, "DOUBLE_PAIEMENT")) throw doublePaiement("Ce paiement est déjà enregistré.");
+    if (!(e instanceof ErreurMetier) && erreurContient(e, "DOUBLE_PAIEMENT")) throw doublePaiement("Ce paiement est déjà enregistré.");
     throw e;
   }
 }

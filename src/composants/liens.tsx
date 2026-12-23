@@ -54,7 +54,7 @@ export function Onglets({ id, demarree }: { id: string; demarree: boolean }) {
     : [["", "Préparation"], ["/cercle", "Cercle"]];
   return (
     <nav aria-label="Rubriques de la tontine">
-      <ul className="flex gap-1">
+      <ul className="flex gap-0.5 min-[380px]:gap-1">
         {onglets.map(([suffixe, texte]) => {
           const actif = chemin === base + suffixe;
           return (
@@ -62,7 +62,7 @@ export function Onglets({ id, demarree }: { id: string; demarree: boolean }) {
               <Link
                 href={base + suffixe}
                 aria-current={actif ? "page" : undefined}
-                className={`flex min-h-12 items-center rounded-t-2xl px-3.5 text-[0.95rem] font-bold sm:px-5 ${
+                className={`flex min-h-12 items-center rounded-t-2xl px-2.5 text-[0.95rem] min-[380px]:px-3.5 font-bold sm:px-5 ${
                   actif ? "bg-mil text-encre" : "text-lait/85 hover:text-mangue"
                 }`}
               >

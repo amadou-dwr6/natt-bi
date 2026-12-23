@@ -8,7 +8,7 @@ export function titreEcriture(etat: EtatTontine): (e: Ecriture) => string {
   const rangs = new Map(etat.journal.map((e) => [e.id, e.rang]));
   return (e) => {
     const nom = noms.get(e.membreId ?? "") ?? "membre inconnu";
-    const tour = `tour ${tours.get(e.tourId ?? "") ?? "?"}`;
+    const tour = `tour\u00a0${tours.get(e.tourId ?? "") ?? "?"}`;
     switch (e.type) {
       case "cotisation": return `Cotisation de ${nom}, ${tour}`;
       case "penalite": return `Pénalité de ${nom}, ${tour}`;

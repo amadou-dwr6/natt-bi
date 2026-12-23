@@ -254,7 +254,7 @@ export async function demarrerTontine(c: Contexte, tontineId: string): Promise<v
     await ajouterEcritures(tx, { tontineId, acteurId: c.utilisateurId, maintenant: c.maintenant }, [
       {
         type: "evenement", compte: "aucun", montant: 0,
-        note: `Démarrage, premier tour le ${formaterDate(tontine.premiereEcheance)}. Ordre ${
+        note: `Premier tour le ${formaterDate(tontine.premiereEcheance)}. Ordre ${
           graine ? `tiré au sort (graine ${graine})` : "fixé par le gérant"
         } : ${suite}`,
       },

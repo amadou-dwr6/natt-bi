@@ -44,7 +44,13 @@ export default async function PageJournal({ params }: PageProps<"/tontines/[id]/
       <ol className="panneau mt-5 divide-y divide-trait py-1! sm:py-2!" reversed>
         {[...v.journal].reverse().map((e) => {
           const annulee = annulees.has(e.id);
-          const annulable = !annulee && (e.type === "cotisation" || e.type === "penalite" || e.type === "versement");
+          const tour = v.tours.find((t) => t.id === e.tourId);
+          // Même règle que le service, pour ne pas proposer un geste qui serait refusé.
+          const annulable =
+            !annulee &&
+            ((e.type === "cotisation" && !tour?.versement) ||
+              e.type === "penalite" ||
+              (e.type === "versement" && !v.tours.some((t) => t.versement && t.numero > (tour?.numero ?? 0))));
           return (
             <li key={e.id} className="py-3.5" id={`e${e.rang}`}>
               <div className="flex items-baseline justify-between gap-4">

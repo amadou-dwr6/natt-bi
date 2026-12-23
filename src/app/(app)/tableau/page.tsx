@@ -52,7 +52,7 @@ export default async function Tableau() {
             Vous avez cotisé <strong className="text-mangue">{formaterFCFA(cotise)}</strong> et reçu{" "}
             <strong className="text-mangue">{formaterFCFA(recu)}</strong>.
             {prochain && (
-              <> Votre prochaine cagnotte : <strong className="text-mangue">{formaterFCFA(prochain.montant)}</strong> vers le {formaterDate(prochain.echeance)}, avec « {prochain.nom} ».</>
+              <> Votre prochaine cagnotte : <strong className="text-mangue">{formaterFCFA(prochain.montant)}</strong>, {prochain.echeance < jour ? "attendue depuis le" : "vers le"} {formaterDate(prochain.echeance)}, avec « {prochain.nom} ».</>
             )}
           </p>
         )}
@@ -75,7 +75,7 @@ export default async function Tableau() {
               <p className="mt-1 text-terre">Créez votre tontine, ou ouvrez le lien d’invitation que vous a envoyé un gérant.</p>
             </div>
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {triees.map((v) => {
                 const t = v.tontine;
                 const statut = v.courant?.lignes.find((l) => l.membreId === v.moi.id)?.statut;

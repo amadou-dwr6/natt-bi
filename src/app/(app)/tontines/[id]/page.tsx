@@ -25,6 +25,7 @@ export default async function PageCagnotte({ params, searchParams }: PageProps<"
   const precedent = v.tours.find((t) => t.numero === tour.numero - 1);
   const suivant = v.tours.find((t) => t.numero === tour.numero + 1);
   const maLigne = tour.lignes.find((l) => l.membreId === v.moi.id)!;
+  const monTour = v.tours.find((t) => t.beneficiaireId === v.moi.id);
   const parId = new Map(v.membres.map((m) => [m.id, m]));
   const reste = v.membres.length - tour.payes;
   const estCourant = tour.id === v.courant?.id;
@@ -33,7 +34,7 @@ export default async function PageCagnotte({ params, searchParams }: PageProps<"
   const lignes = [...tour.lignes].sort((a, b) => poids[a.statut] - poids[b.statut]);
 
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <section aria-labelledby="titre-tour">
         <div className="flex items-center justify-between">
           {precedent ? (
@@ -49,6 +50,11 @@ export default async function PageCagnotte({ params, searchParams }: PageProps<"
           segments={segmentsDe(v)} collecte={tour.collecte} cagnotte={v.cagnotte}
           description={`Tour ${tour.numero} : ${formaterFCFA(tour.collecte)} réunis sur ${formaterFCFA(v.cagnotte)}, ${tour.payes} parts sur ${v.membres.length}.`}
         />
+        {monTour && (
+          <p className="mt-2 text-center text-sm text-terre">
+            Le bord blanc marque votre tour, le n° {monTour.numero}{monTour.versement ? ", déjà reçu" : `, le ${formaterDate(monTour.echeance)}`}.
+          </p>
+        )}
         <div className="mt-5 flex items-center gap-3">
           <Pastille id={tour.beneficiaire.id} nom={tour.beneficiaire.nom} taille={52} />
           <p>

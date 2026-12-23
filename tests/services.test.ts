@@ -275,6 +275,7 @@ describe("versement de la cagnotte", () => {
     expect(v.journal.filter((e) => e.type === "versement")).toHaveLength(1);
     expect(v.soldeCagnotte).toBe(0);
     await refus(k.verser("gerant", 1), "DOUBLE_PAIEMENT");
+    await expect(k.verser("gerant", 1)).rejects.toThrow("La cagnotte de ce tour est déjà versée.");
   });
   it("cycle complet : chacun reçoit une fois exactement ce qu'il a cotisé au total", async () => {
     const k = await cercle({ ordre: "tirage" });

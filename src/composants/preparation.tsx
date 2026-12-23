@@ -15,7 +15,7 @@ export async function Preparation({ vue: v }: { vue: VueTontine }) {
   const lien = invitation ? `${await origineSite()}/invitation/${invitation.jeton}` : null;
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <section>
         <h2 className="text-2xl">
           {reste > 0 ? `Encore ${reste} place${reste > 1 ? "s" : ""} à prendre` : "Le cercle est complet"}

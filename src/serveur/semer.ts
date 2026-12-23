@@ -121,7 +121,7 @@ export async function semer(base: Base, maintenant: Date, fuseau: string): Promi
     const p = ajouterJours(jour, -11);
     const membres = ["moussa", "awa", "mariam", "kofi", "ibrahim"];
     const k = await monter(
-      { nom: "Djanggi du vendredi", description: "Le petit cercle des collègues.", montant: "10000", frequence: "hebdomadaire", nombreMembres: "5", ordre: "fixe", premiereEcheance: p, penaliteType: "par_jour", penaliteValeur: "200", penaliteGrace: "1" },
+      { nom: "Djanggi du bureau", description: "Le petit cercle des collègues.", montant: "10000", frequence: "hebdomadaire", nombreMembres: "5", ordre: "fixe", premiereEcheance: p, penaliteType: "par_jour", penaliteValeur: "200", penaliteGrace: "1" },
       ajouterJours(p, -8), membres, "awa",
     );
     await k.demarrer();

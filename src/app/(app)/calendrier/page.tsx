@@ -28,7 +28,7 @@ export default async function PageCalendrier({ searchParams }: PageProps<"/calen
     <>
       <Entete titre="Calendrier des tours" />
       <Contenu>
-        <div className="grid gap-7 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
           <section className="panneau self-start">
             <div className="mb-3 flex items-center justify-between">
               <Link href={url(ajouterMois(debut, -1))} aria-label="Mois précédent" className="grid size-11 place-items-center rounded-full hover:bg-mil"><Icone nom="retour" /></Link>
